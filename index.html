@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>sppt 记账</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171C23">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="sppt记账">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/favicon-32.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="stylesheet" href="./style.css?v=8">
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<style>
+  /* 启动画面：写在页面里，避免从桌面图标打开时先闪白屏 */
+  #splash {
+    position: fixed; inset: 0; z-index: 999;
+    background: linear-gradient(160deg, #2A323D 0%, #171C23 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 16px; color: #fff; transition: opacity .3s ease;
+  }
+  #splash.out { opacity: 0; pointer-events: none; }
+  #splash .sp-icon {
+    width: 96px; height: 96px; border-radius: 24px; overflow: hidden;
+    border: 3px solid #F2A900;
+    display: grid; place-items: center;
+  }
+  #splash .sp-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #splash .sp-name { font-size: 17px; font-weight: 700; letter-spacing: 3px; color: #FFC53D; }
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="sp-icon"><img src="./icons/icon-192.png" alt=""></div>
+  <div class="sp-name">sppt 记账</div>
+</div>
+
+<div id="app">
+
+  <!-- 入口提示：微信里 / 还没装到桌面 -->
+  <div id="installBar" class="install-bar hidden">
+    <div class="install-text" id="installText"></div>
+    <button id="installAction" class="install-btn">装到桌面</button>
+    <button id="installClose" class="install-x" aria-label="关闭">✕</button>
+  </div>
+
+  <!-- ================= 本月 ================= -->
+  <main id="viewMonth" class="view">
+    <section class="hero">
+      <div class="hero-top">
+        <span class="hero-brand"><i class="brand-dot"></i>sppt 记账</span>
+        <button id="helpBtn" class="hero-help">怎么用</button>
+      </div>
+      <div class="hero-label" id="monthTotalLabel">本月已预支</div>
+      <div class="hero-amount" id="monthTotal">¥0.00</div>
+      <div class="hero-foot">
+        <button class="arrow" id="prevMonth" aria-label="上个月">‹</button>
+        <div class="hero-mid">
+          <span id="monthLabel">2026年12月</span>
+          <span class="dot">·</span>
+          <span id="monthCount">共 0 笔</span>
+        </div>
+        <button class="arrow" id="nextMonth" aria-label="下个月">›</button>
+      </div>
+    </section>
+
+    <ul id="monthList" class="rec-list"></ul>
+    <div id="monthEmpty" class="empty hidden">
+      <div class="empty-icon">🧾</div>
+      <p>这个月还没记过</p>
+      <p class="empty-sub" id="emptySub">点下面的黄色大按钮，记第一笔</p>
+    </div>
+  </main>
+
+  <!-- ================= 全年 ================= -->
+  <main id="viewYear" class="view hidden">
+    <section class="hero">
+      <div class="hero-top">
+        <span class="hero-brand"><i class="brand-dot"></i>sppt 记账</span>
+        <button id="helpBtn2" class="hero-help">怎么用</button>
+      </div>
+      <div class="hero-label">全年已预支</div>
+      <div class="hero-amount" id="yearTotal">¥0.00</div>
+      <div class="hero-foot">
+        <button class="arrow" id="prevYear" aria-label="上一年">‹</button>
+        <div class="hero-mid">
+          <span id="yearLabel">2026 年</span>
+          <span class="dot">·</span>
+          <span id="yearSub">共 0 笔</span>
+        </div>
+        <button class="arrow" id="nextYear" aria-label="下一年">›</button>
+      </div>
+    </section>
+
+    <section class="export-row">
+      <button id="exportBtn" class="btn-primary">导出 Excel 表格</button>
+      <button id="copyBtn" class="btn-ghost">复制文字</button>
+    </section>
+
+    <ul id="yearList" class="year-list"></ul>
+
+    <section class="panel">
+      <h3 class="panel-title">数据与备份</h3>
+      <p class="panel-sub">记录会自动保存到云端，换手机、换入口都不会丢。也可以复制备份码，把记录搬到别的地方。</p>
+      <div class="panel-row">
+        <button id="backupCodeBtn" class="btn-ghost">复制备份码</button>
+        <button id="restoreCodeBtn" class="btn-ghost">粘贴恢复</button>
+      </div>
+      <button id="installBtn2" class="btn-ghost hidden">装到手机桌面</button>
+      <p class="panel-stat" id="dataStat"></p>
+    </section>
+
+    <p class="hint hint-pad">导出的文件可以在电脑上用 Excel 打开；在微信里点不动时，点右上角「···」→「在浏览器打开」再导出。</p>
+
+    <p class="foot-note">记录保存在你自己的账本里，不上传给其他人。<br>换手机前，也可以复制一份备份码留存。</p>
+  </main>
+
+  <!-- ================= 底部导航 ================= -->
+  <nav class="tabbar">
+    <button class="tab active" data-view="month">本月</button>
+    <button class="tab-fab" id="addBtn"><span class="plus">＋</span><span class="fab-text">记一笔</span></button>
+    <button class="tab" data-view="year">全年</button>
+  </nav>
+</div>
+
+<!-- ================= 记一笔 ================= -->
+<div id="entry" class="sheet hidden">
+  <div class="sheet-head">
+    <button id="closeEntry" class="icon-btn" aria-label="关闭">✕</button>
+    <div class="sheet-title">记一笔</div>
+    <button id="pasteBtn" class="head-btn">粘贴识别</button>
+  </div>
+
+  <div class="amount-row">
+    <span class="cny">¥</span><span id="amountText">0</span>
+  </div>
+
+  <div class="pad" id="pad">
+    <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+    <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+    <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+    <button data-k=".">.</button><button data-k="0">0</button>
+    <button data-k="del" class="key-del">⌫</button>
+  </div>
+
+  <div class="sheet-foot">
+    <div class="foot-label">怎么给的</div>
+    <div class="methods" id="methods"></div>
+
+    <div class="meta-row">
+      <button id="dateBtn" class="chip">📅 今天</button>
+      <button id="noteBtn" class="chip">📝 加备注</button>
+    </div>
+    <input id="noteInput" class="note-input hidden" type="text" maxlength="40" placeholder="备注（可以不填）">
+
+    <button id="saveBtn" class="btn-save">保存</button>
+  </div>
+</div>
+
+<!-- ================= 粘贴识别 ================= -->
+<div id="smartSheet" class="pop hidden">
+  <div class="pop-card">
+    <div class="pop-title">粘贴一句话，自动记账</div>
+    <p class="help-tip">把微信里那句话粘贴到下面，一行一笔也行。<br>比如：12月1号支了1000块，银行卡付的</p>
+    <textarea id="smartText" class="code-box smart-box" placeholder="在这里长按粘贴…"></textarea>
+    <div id="smartPreview" class="smart-preview"></div>
+    <button id="smartSave" class="btn-primary">全部记下来</button>
+    <button class="pop-cancel" id="smartClose">关闭</button>
+  </div>
+</div>
+
+<!-- ================= 选日期 ================= -->
+<div id="dateSheet" class="pop hidden">
+  <div class="pop-card">
+    <div class="pop-title">哪一天预支的？</div>
+    <button class="pop-item" data-day="0">今天</button>
+    <button class="pop-item" data-day="-1">昨天</button>
+    <button class="pop-item" data-day="-2">前天</button>
+    <label class="pop-item pop-label">
+      选其他日期
+      <input id="datePicker" type="date">
+    </label>
+    <button class="pop-cancel" id="dateCancel">取消</button>
+  </div>
+</div>
+
+<!-- ================= 记录详情 ================= -->
+<div id="detail" class="pop hidden">
+  <div class="pop-card">
+    <div class="pop-title" id="detailTitle">这笔记录</div>
+    <div class="detail-amount" id="detailAmount">¥0.00</div>
+    <div class="detail-rows" id="detailRows"></div>
+    <button class="pop-item danger" id="deleteBtn">删除这笔</button>
+    <button class="pop-cancel" id="detailClose">关闭</button>
+  </div>
+</div>
+
+<!-- ================= 备份码 ================= -->
+<div id="backupSheet" class="pop hidden">
+  <div class="pop-card">
+    <div class="pop-title">备份码</div>
+    <p class="help-tip">复制下面这段文字，发到微信「文件传输助手」，或粘贴到另一个入口的「粘贴恢复」里。它包含你全部记录。</p>
+    <textarea id="backupText" class="code-box" readonly></textarea>
+    <button id="backupCopy" class="btn-primary">复制这段文字</button>
+    <button class="pop-cancel" id="backupClose">关闭</button>
+  </div>
+</div>
+
+<div id="restoreSheet" class="pop hidden">
+  <div class="pop-card">
+    <div class="pop-title">粘贴备份码恢复</div>
+    <p class="help-tip">把之前复制的备份码粘贴到下面，点「合并进来」。已有的记录不会丢，重复的会自动跳过。</p>
+    <textarea id="restoreText" class="code-box" placeholder="在这里长按粘贴…"></textarea>
+    <button id="restoreDo" class="btn-primary">合并进来</button>
+    <button class="pop-cancel" id="restoreClose">关闭</button>
+  </div>
+</div>
+
+<!-- ================= 安装说明 ================= -->
+<div id="installHelp" class="pop hidden">
+  <div class="pop-card">
+    <div class="pop-title">装到手机桌面</div>
+    <div class="install-steps" id="installHelpBody"></div>
+    <button class="pop-cancel" id="installHelpClose">知道了</button>
+  </div>
+</div>
+
+<!-- ================= 说明 ================= -->
+<div id="help" class="pop hidden">
+  <div class="pop-card help-card">
+    <div class="pop-title">怎么用</div>
+    <ol class="help-list">
+      <li>点下面黄色大按钮 <b>＋记一笔</b></li>
+      <li>按数字键输入金额</li>
+      <li>点一下「发红包 / 打银行卡」，再点 <b>保存</b></li>
+    </ol>
+    <p class="help-tip">日期默认是今天，不是今天的话点「📅 今天」改成昨天或别的日子。</p>
+    <p class="help-tip">在微信里记过的账，复制那句话，点记一笔页面右上角「粘贴识别」，会自动认出日期、金额和方式，一次可以粘好几行。</p>
+    <p class="help-tip">记错了就点那一条，选「删除这笔」，重新记一遍。</p>
+    <button class="pop-cancel" id="helpClose">知道了</button>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+<script src="./app.js?v=8"></script>
+</body>
+</html>
