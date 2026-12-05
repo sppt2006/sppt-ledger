@@ -2,12 +2,9 @@
 (function () {
   'use strict';
 
-  /* 开通云服务时下发的公开配置（仅含可公开的 publishableKey） */
-  var CLOUD_CONFIG = {
-    endpoint: 'https://prepay-ledger-78738.app.workbuddy.host',
-    oauthRelayBaseUrl: 'https://www.workbuddy.cn/v2/as/genie-baas/oauth',
-    publishableKey: 'wbpk_08HGogAQALgmjIEVplyCpE_yCddgoPHAg6isXotE02MC18WPGPeLpwo'
-  };
+  /* 云端配置来自 config.js（不进仓库），缺失时自动降级为纯本地 */
+  var APP_CONF = window.APP_CONFIG || {};
+  var CLOUD_CONFIG = APP_CONF.cloud || {};
   var BOOK_ID = 'sppt-main';
   /* 旧版本用过 'sppt' 这个账本编号。留着自动合并，防止旧缓存里的记录丢掉。 */
   var LEGACY_BOOK = 'sppt';
@@ -166,6 +163,7 @@
   /* ---------------- 云端同步 ---------------- */
   function initCloud() {
     if (!window.WorkBuddyCloud || !window.WorkBuddyCloud.createWorkBuddyCloud) return null;
+    if (!CLOUD_CONFIG.endpoint || !CLOUD_CONFIG.publishableKey) return null;
     try {
       cloud = window.WorkBuddyCloud.createWorkBuddyCloud({
         endpoint: CLOUD_CONFIG.endpoint,

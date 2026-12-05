@@ -2,7 +2,7 @@
   "name": "sppt 记账",
   "short_name": "sppt记账",
   "description": "按月记录工资预支，自动合计，可导出表格",
-  "start_url": "./index.html?sharecode=MIRNHMFQRM",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
