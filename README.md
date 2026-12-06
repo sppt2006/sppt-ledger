@@ -73,6 +73,21 @@ python3 -m http.server 8080
 
 ## 部署
 
-任意静态托管即可。云端同步依赖 WorkBuddy 云服务，配置在 `app.js` 顶部的 `CLOUD_CONFIG`。
+任意静态托管即可。云端同步依赖 WorkBuddy 云服务，配置在 `config.js`（不进仓库，
+复制 `config.example.js` 填写）。
 
-> ⚠️ 仓库请保持**私有**：代码里包含云端访问密钥和应用分享码，公开后他人可直接读写账本数据。
+## 安卓安装包
+
+`android/` 下是一个极薄的 WebView 壳，把网页包成能安装的 apk；成品在
+`android/apk/sppt记账-v1.1.apk`（390 KB，minSdk 23）。
+
+壳里只做三件网页做不到的事：把「导出」的 blob 下载转成原生保存、隐藏「装到桌面」提示条、
+同步状态栏颜色。页面本身仍然加载线上地址，所以**网页更新后安装包无需重发**。
+
+构建方式见 [`android/README.md`](android/README.md)。
+
+## 关于仓库公开
+
+本仓库是公开的，不包含任何密钥：`config.js`（云端 publishable key）和 `manifest.json`
+（应用分享码）都在 `.gitignore` 里，仓库中只有占位模板 `config.example.js`。
+账本数据的访问控制由云端的行级权限负责，与仓库可见性无关。

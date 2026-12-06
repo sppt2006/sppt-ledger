@@ -841,11 +841,18 @@
   function exportCsv() {
     if (!liveRecords().length) { toast('还没有记录，先记一笔吧'); return; }
     var text = '\ufeff' + csvText();
+    var fileName = '工资预支记录_' + viewY + '年.csv';
+    /* 安卓安装包里没有浏览器下载器，走原生保存到「下载」文件夹 */
+    if (window.AndroidBridge && window.AndroidBridge.saveText) {
+      try {
+        if (window.AndroidBridge.saveText(fileName, text)) return;
+      } catch (e) { /* 落到下面的浏览器下载 */ }
+    }
     var blob = new Blob([text], { type: 'text/csv;charset=utf-8;' });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
-    a.download = '工资预支记录_' + viewY + '年.csv';
+    a.download = fileName;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -883,6 +890,7 @@
 
   /* ---------------- 装到桌面 ---------------- */
   function isStandalone() {
+    if (window.AndroidBridge && window.AndroidBridge.platform) return true;
     return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
       window.navigator.standalone === true;
   }
