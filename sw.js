@@ -1,7 +1,7 @@
 /* sppt 记账 —— 缓存策略：页面与代码一律网络优先，只有断网时才用缓存。
    这样改了代码，用户下次打开就能拿到新版，不会卡在旧版本上。 */
-const CACHE = 'sppt-v10';
-const ASSETS = ['./', './index.html', './style.css?v=10', './app.js?v=10', './manifest.json', './vendor/workbuddy-cloud-sdk.js', './config.js',
+const CACHE = 'sppt-v11';
+const ASSETS = ['./', './index.html', './style.css?v=11', './app.js?v=11', './manifest.json', './vendor/workbuddy-cloud-sdk.js', './config.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 

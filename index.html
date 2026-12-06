@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <title>sppt 记账</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#171C23">
+<meta name="theme-color" content="#121417">
+<meta name="color-scheme" content="light dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,24 +14,24 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icons/favicon-32.png">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-<link rel="stylesheet" href="./style.css?v=10">
+<link rel="stylesheet" href="./style.css?v=11">
 <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 <style>
   /* 启动画面：写在页面里，避免从桌面图标打开时先闪白屏 */
   #splash {
     position: fixed; inset: 0; z-index: 999;
-    background: linear-gradient(160deg, #2A323D 0%, #171C23 100%);
+    background: #121417;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 16px; color: #fff; transition: opacity .3s ease;
+    gap: 18px; color: #fff; transition: opacity .28s ease;
   }
   #splash.out { opacity: 0; pointer-events: none; }
   #splash .sp-icon {
-    width: 96px; height: 96px; border-radius: 24px; overflow: hidden;
-    border: 3px solid #F2A900;
+    width: 88px; height: 88px; border-radius: 22px; overflow: hidden;
     display: grid; place-items: center;
+    box-shadow: 0 0 0 1px rgba(255,255,255,.08);
   }
   #splash .sp-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  #splash .sp-name { font-size: 17px; font-weight: 700; letter-spacing: 3px; color: #FFC53D; }
+  #splash .sp-name { font-size: 15px; font-weight: 500; letter-spacing: .08em; color: rgba(255,255,255,.82); }
 </style>
 </head>
 <body>
@@ -46,7 +47,7 @@
   <div id="installBar" class="install-bar hidden">
     <div class="install-text" id="installText"></div>
     <button id="installAction" class="install-btn">装到桌面</button>
-    <button id="installClose" class="install-x" aria-label="关闭">✕</button>
+    <button id="installClose" class="install-x" aria-label="关闭"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
 
   <!-- ================= 本月 ================= -->
@@ -71,9 +72,14 @@
 
     <ul id="monthList" class="rec-list"></ul>
     <div id="monthEmpty" class="empty hidden">
-      <div class="empty-icon">🧾</div>
+      <div class="empty-icon">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 5h20v30l-5-3-5 3-5-3-5 3V5z"/>
+          <path d="M15 14h10M15 20h10M15 26h6"/>
+        </svg>
+      </div>
       <p>这个月还没记过</p>
-      <p class="empty-sub" id="emptySub">点下面的黄色大按钮，记第一笔</p>
+      <p class="empty-sub" id="emptySub">点下面的「记一笔」，记第一笔</p>
     </div>
   </main>
 
@@ -96,6 +102,8 @@
         <button class="arrow" id="nextYear" aria-label="下一年">›</button>
       </div>
     </section>
+
+    <p class="year-avg" id="yearAvg"></p>
 
     <section class="export-row">
       <button id="exportBtn" class="btn-primary">导出 Excel 表格</button>
@@ -131,7 +139,7 @@
 <!-- ================= 记一笔 ================= -->
 <div id="entry" class="sheet hidden">
   <div class="sheet-head">
-    <button id="closeEntry" class="icon-btn" aria-label="关闭">✕</button>
+    <button id="closeEntry" class="icon-btn" aria-label="关闭"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="sheet-title">记一笔</div>
     <button id="pasteBtn" class="head-btn">粘贴识别</button>
   </div>
@@ -153,8 +161,14 @@
     <div class="methods" id="methods"></div>
 
     <div class="meta-row">
-      <button id="dateBtn" class="chip">📅 今天</button>
-      <button id="noteBtn" class="chip">📝 加备注</button>
+      <button id="dateBtn" class="chip">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+        <span id="dateChipText">今天</span>
+      </button>
+      <button id="noteBtn" class="chip">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10-10a2.8 2.8 0 1 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>
+        <span>加备注</span>
+      </button>
     </div>
     <input id="noteInput" class="note-input hidden" type="text" maxlength="40" placeholder="备注（可以不填）">
 
@@ -235,11 +249,11 @@
   <div class="pop-card help-card">
     <div class="pop-title">怎么用</div>
     <ol class="help-list">
-      <li>点下面黄色大按钮 <b>＋记一笔</b></li>
+      <li>点下面的 <b>记一笔</b></li>
       <li>按数字键输入金额</li>
       <li>点一下「发红包 / 打银行卡」，再点 <b>保存</b></li>
     </ol>
-    <p class="help-tip">日期默认是今天，不是今天的话点「📅 今天」改成昨天或别的日子。</p>
+    <p class="help-tip">日期默认是今天，不是今天的话点「今天」改成昨天或别的日子。</p>
     <p class="help-tip">在微信里记过的账，复制那句话，点记一笔页面右上角「粘贴识别」，会自动认出日期、金额和方式，一次可以粘好几行。</p>
     <p class="help-tip">记错了就点那一条，选「删除这笔」，重新记一遍。</p>
     <button class="pop-cancel" id="helpClose">知道了</button>
@@ -250,6 +264,6 @@
 
 <script src="./config.js"></script>
 <script src="./vendor/workbuddy-cloud-sdk.js"></script>
-<script src="./app.js?v=10"></script>
+<script src="./app.js?v=11"></script>
 </body>
 </html>

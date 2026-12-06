@@ -358,7 +358,7 @@
     if (!list.length && all.length) {
       $('emptySub').textContent = '全部 ' + all.length + ' 笔，共 ' + money(sumOf(all)) + '，点右下「全年」查看';
     } else {
-      $('emptySub').textContent = '点下面的黄色大按钮，记第一笔';
+      $('emptySub').textContent = '点下面的「记一笔」，记第一笔';
     }
   }
 
@@ -370,9 +370,26 @@
     var total = sumOf(yearRecs);
 
     $('yearTotal').textContent = money(total);
-    $('yearSub').textContent = yearRecs.length
-      ? '共 ' + yearRecs.length + ' 笔 · 平均每笔 ' + money(total / yearRecs.length)
-      : '共 0 笔';
+    $('yearSub').textContent = '共 ' + yearRecs.length + ' 笔';
+
+    var avgEl = $('yearAvg');
+    if (avgEl) {
+      if (yearRecs.length) {
+        var byMonth = {};
+        yearRecs.forEach(function (r) {
+          var k = Number(r.date.slice(5, 7));
+          byMonth[k] = (byMonth[k] || 0) + Number(r.amount);
+        });
+        var topM = 0, topV = -1;
+        Object.keys(byMonth).forEach(function (k) {
+          if (byMonth[k] > topV) { topV = byMonth[k]; topM = Number(k); }
+        });
+        avgEl.textContent = '平均每笔 ' + money(total / yearRecs.length) +
+          (topM ? ' · 最多的月份是 ' + topM + ' 月' : '');
+      } else {
+        avgEl.textContent = '';
+      }
+    }
 
     var html = '';
     for (var m = 1; m <= 12; m++) {
@@ -450,7 +467,8 @@
   function closeEntry() { $('entry').classList.add('hidden'); }
 
   function updateDateBtn() {
-    $('dateBtn').textContent = '📅 ' + dateLabel(draft.date);
+    var t = $('dateChipText');
+    if (t) t.textContent = dateLabel(draft.date);
   }
 
   function pressKey(k) {
